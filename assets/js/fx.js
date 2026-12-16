@@ -8,7 +8,7 @@
   const isReducedMotion = () => motionQuery.matches;
   const hasFinePointer = () => finePointerQuery.matches;
 
-  /* 1. نوار پیشرفت اسکرول لیزری + اینرسی اسکرول (Scroll Velocity Skew) */
+  /* 1. نوار پیشرفت اسکرول لیزری + اینرسی حرکتی اسکرول در دسکتاپ و موبایل */
   const progressBar = document.createElement('div');
   progressBar.id = 'scroll-progress';
   progressBar.setAttribute('aria-hidden', 'true');
@@ -50,9 +50,9 @@
     const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
     progressBar.style.setProperty('--scroll-progress', ratio.toFixed(4));
 
-    if (!isReducedMotion() && hasFinePointer()) {
+    if (!isReducedMotion()) {
       const delta = y - lastScrollY;
-      targetSkew = Math.max(-1.8, Math.min(1.8, delta * 0.045));
+      targetSkew = Math.max(-1.6, Math.min(1.6, delta * 0.04));
       if (skewRaf === null) skewRaf = requestAnimationFrame(tickSkew);
     }
     lastScrollY = y;
@@ -62,7 +62,7 @@
   window.addEventListener('resize', onScroll, { passive: true });
   onScroll();
 
-  /* 2. همگام‌سازی متن گلیچ سایبری + تزریق رادار مداری هیرو + پارالاکس موس */
+  /* 2. همگام‌سازی متن گلیچ سایبری + رادار مداری هیرو + پارالاکس */
   const heroTitles = document.querySelectorAll('.hero-name');
   heroTitles.forEach((el) => {
     const syncText = () => {
@@ -128,8 +128,9 @@
     });
   }
 
-  /* 3. لیزر محیطی SVG دور کارت‌ها + چرخش سه‌بعدی + هاله نور دنبال‌کننده موس */
+  /* 3. لیزر محیطی SVG + تاچ و هاور سه‌بعدی کارت‌ها + قفل اسکرول موبایل */
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const CARD_SELECTOR = '.project-card, .stat-card, .skill-category, .wallet-card, .rial-card';
 
   const syncTraceBox = (card) => {
     const svg = card.querySelector('.card-trace');
@@ -155,6 +156,27 @@
           for (const entry of entries) syncTraceBox(entry.target);
         })
       : null;
+
+  const applyCardTilt = (card, clientX, clientY, maxTilt = 7.5) => {
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const nx = (x / rect.width) * 2 - 1;
+    const ny = (y / rect.height) * 2 - 1;
+
+    card.style.setProperty('--rx', `${(-ny * maxTilt).toFixed(2)}deg`);
+    card.style.setProperty('--ry', `${(nx * maxTilt).toFixed(2)}deg`);
+    card.style.setProperty('--mx', `${x.toFixed(1)}px`);
+    card.style.setProperty('--my', `${y.toFixed(1)}px`);
+    card.style.setProperty('--spot-opacity', '1');
+  };
+
+  const resetCardTilt = (card) => {
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+    card.style.setProperty('--spot-opacity', '0');
+  };
 
   const enhanceCard = (card) => {
     if (card.dataset.fxBound === '1') return;
@@ -182,45 +204,103 @@
       if (traceObserver) traceObserver.observe(card);
     }
 
+    /* دسکتاپ: موس */
     card.addEventListener('mousemove', (e) => {
       if (isReducedMotion() || !hasFinePointer()) return;
-      const rect = card.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const nx = (x / rect.width) * 2 - 1;
-      const ny = (y / rect.height) * 2 - 1;
-
-      const maxTilt = 7.5;
-      card.style.setProperty('--rx', `${(-ny * maxTilt).toFixed(2)}deg`);
-      card.style.setProperty('--ry', `${(nx * maxTilt).toFixed(2)}deg`);
-      card.style.setProperty('--mx', `${x.toFixed(1)}px`);
-      card.style.setProperty('--my', `${y.toFixed(1)}px`);
-      card.style.setProperty('--spot-opacity', '1');
+      applyCardTilt(card, e.clientX, e.clientY, 7.5);
     });
+    card.addEventListener('mouseleave', () => resetCardTilt(card));
 
-    card.addEventListener('mouseleave', () => {
-      card.style.setProperty('--rx', '0deg');
-      card.style.setProperty('--ry', '0deg');
-      card.style.setProperty('--spot-opacity', '0');
-    });
+    /* موبایل: تاچ سه‌بعدی روان بدون اختلال در اسکرول */
+    let touchStartY = 0;
+    card.addEventListener(
+      'touchstart',
+      (e) => {
+        if (isReducedMotion() || !e.touches[0]) return;
+        touchStartY = e.touches[0].clientY;
+        applyCardTilt(card, e.touches[0].clientX, e.touches[0].clientY, 6);
+      },
+      { passive: true }
+    );
+    card.addEventListener(
+      'touchmove',
+      (e) => {
+        if (isReducedMotion() || !e.touches[0]) return;
+        if (Math.abs(e.touches[0].clientY - touchStartY) > 18) {
+          resetCardTilt(card);
+          return;
+        }
+        applyCardTilt(card, e.touches[0].clientX, e.touches[0].clientY, 6);
+      },
+      { passive: true }
+    );
+    card.addEventListener('touchend', () => resetCardTilt(card), { passive: true });
+    card.addEventListener('touchcancel', () => resetCardTilt(card), { passive: true });
   };
 
   const scanCards = () => {
-    document
-      .querySelectorAll('.project-card, .stat-card, .skill-category, .wallet-card, .rial-card')
-      .forEach(enhanceCard);
+    document.querySelectorAll(CARD_SELECTOR).forEach(enhanceCard);
   };
   scanCards();
+
+  /* قفل خودکار روی کارتِ مرکزی در حالت موبایل (لیزر محیطی و نور حجمی حین اسکرول) */
+  let activeFocusCard = null;
+  let focusRaf = null;
+
+  const updateMobileFocalCard = () => {
+    focusRaf = null;
+    if (isReducedMotion() || hasFinePointer()) {
+      if (activeFocusCard) {
+        activeFocusCard.classList.remove('fx-active-card');
+        activeFocusCard = null;
+      }
+      return;
+    }
+
+    const cards = document.querySelectorAll(CARD_SELECTOR);
+    const centerY = window.innerHeight * 0.48;
+    let bestCard = null;
+    let bestDist = Infinity;
+
+    for (const card of cards) {
+      const rect = card.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      if (rect.bottom < window.innerHeight * 0.14 || rect.top > window.innerHeight * 0.86) continue;
+      const dist = Math.abs(rect.top + rect.height / 2 - centerY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestCard = card;
+      }
+    }
+
+    if (activeFocusCard && activeFocusCard !== bestCard) {
+      activeFocusCard.classList.remove('fx-active-card');
+    }
+    if (bestCard) {
+      bestCard.classList.add('fx-active-card');
+      activeFocusCard = bestCard;
+    } else {
+      activeFocusCard = null;
+    }
+  };
+
+  const scheduleFocalUpdate = () => {
+    if (focusRaf === null) focusRaf = requestAnimationFrame(updateMobileFocalCard);
+  };
+  window.addEventListener('scroll', scheduleFocalUpdate, { passive: true });
+  window.addEventListener('resize', scheduleFocalUpdate, { passive: true });
+  scheduleFocalUpdate();
 
   ['wallet-container', 'rial-container'].forEach((id) => {
     const container = document.getElementById(id);
     if (!container) return;
-    new MutationObserver(scanCards).observe(container, { childList: true, subtree: true });
+    new MutationObserver(() => {
+      scanCards();
+      scheduleFocalUpdate();
+    }).observe(container, { childList: true, subtree: true });
   });
 
-  /* 4. رتیکل هدف‌گیری سایبری HUD (دسکتاپ با موس دقیق) */
+  /* 4. رتیکل هدف‌گیری سایبری HUD (دسکتاپ) */
   const hudCursor = document.createElement('div');
   hudCursor.id = 'fx-cursor';
   hudCursor.setAttribute('aria-hidden', 'true');
@@ -268,7 +348,7 @@
       if (hudRaf === null) hudRaf = requestAnimationFrame(tickCursor);
 
       const overAction = e.target.closest('a, button, [role="tab"]');
-      const overCard = !overAction && e.target.closest('.project-card, .stat-card, .skill-category, .wallet-card, .rial-card');
+      const overCard = !overAction && e.target.closest(CARD_SELECTOR);
       hudCursor.classList.toggle('is-active', Boolean(overAction));
       hudCursor.classList.toggle('is-card', Boolean(overCard));
     }
@@ -335,11 +415,11 @@
     ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
   });
 
-  /* 6. افکت رمزگشایی ترمینال روی هاور تیترها */
+  /* 6. رمزگشایی ترمینال روی هاور دسکتاپ + اسکرول در موبایل */
   const activeScrambles = new WeakMap();
 
   const runScramble = (el) => {
-    if (isReducedMotion() || !hasFinePointer()) return;
+    if (isReducedMotion()) return;
     if (el.children.length > 0 && !el.classList.contains('nav-logo')) return;
 
     const targetNode = el.classList.contains('nav-logo') ? el.firstChild : el;
@@ -353,7 +433,7 @@
     if (!len) return;
 
     const rect = el.getBoundingClientRect();
-    el.style.minWidth = `${Math.ceil(rect.width)}px`;
+    if (rect.width > 0) el.style.minWidth = `${Math.ceil(rect.width)}px`;
 
     let frame = 0;
     const totalFrames = Math.min(24, Math.max(12, len + 5));
@@ -410,13 +490,32 @@
   document.addEventListener(
     'mouseenter',
     (e) => {
+      if (!hasFinePointer()) return;
       const target = e.target.closest('.project-title, .section-title, .nav-logo');
       if (target) runScramble(target);
     },
     true
   );
 
-  /* 7. شبکه عصبی صورت‌فلکی تعاملی + موج EMP دوتایی روی #fx-canvas */
+  if (typeof IntersectionObserver !== 'undefined') {
+    const mobileScrambleObserver = new IntersectionObserver(
+      (entries) => {
+        if (hasFinePointer() || isReducedMotion()) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target.dataset.fxScrambled !== '1') {
+            entry.target.dataset.fxScrambled = '1';
+            setTimeout(() => runScramble(entry.target), 120);
+          }
+        }
+      },
+      { threshold: 0.65 }
+    );
+    document.querySelectorAll('.section-title, .project-title').forEach((el) => {
+      mobileScrambleObserver.observe(el);
+    });
+  }
+
+  /* 7. شبکه عصبی صورت‌فلکی تعاملی + امواج EMP در کلیک و تَپ موبایل */
   const fxCanvas = document.createElement('canvas');
   fxCanvas.id = 'fx-canvas';
   fxCanvas.setAttribute('aria-hidden', 'true');
@@ -444,7 +543,7 @@
 
   const initNodes = () => {
     nodes.length = 0;
-    const count = width >= 768 ? 30 : 14;
+    const count = width >= 768 ? 30 : 20;
     const palette = getPalette();
     for (let i = 0; i < count; i++) {
       nodes.push({
@@ -452,8 +551,8 @@
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * 0.45,
         vy: (Math.random() - 0.5) * 0.45,
-        r: 1.3 + Math.random() * 1.4,
-        color: i % 5 === 0 ? palette.success : palette.accent,
+        r: 1.4 + Math.random() * 1.5,
+        color: i % 4 === 0 ? palette.success : palette.accent,
       });
     }
   };
@@ -475,6 +574,31 @@
     rafId = requestAnimationFrame(tickCanvas);
   };
 
+  const emitBurst = (x, y) => {
+    if (isReducedMotion()) return;
+    const palette = getPalette();
+    rings.push(
+      { x, y, radius: 4, maxRadius: 74, life: 1, decay: 0.032, lineWidth: 1.8, color: palette.accent },
+      { x, y, radius: 2, maxRadius: 46, life: 0.9, decay: 0.042, lineWidth: 1.2, color: palette.success }
+    );
+
+    for (let i = 0; i < 12; i++) {
+      const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.25;
+      const speed = 1.8 + Math.random() * 2.6;
+      sparks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 2.3,
+        life: 1,
+        decay: 0.038,
+        color: i % 3 === 0 ? palette.success : palette.accent,
+      });
+    }
+    startLoop();
+  };
+
   const tickCanvas = () => {
     ctx.clearRect(0, 0, width, height);
 
@@ -486,7 +610,7 @@
     }
 
     const palette = getPalette();
-    const linkDist = 135;
+    const linkDist = width >= 768 ? 135 : 115;
     const pointerDist = 175;
 
     for (let i = 0; i < nodes.length; i++) {
@@ -522,9 +646,9 @@
         const dy = n.y - m.y;
         const dist = Math.hypot(dx, dy);
         if (dist < linkDist) {
-          ctx.globalAlpha = (1 - dist / linkDist) * 0.16;
+          ctx.globalAlpha = (1 - dist / linkDist) * (width >= 768 ? 0.18 : 0.26);
           ctx.strokeStyle = palette.accent;
-          ctx.lineWidth = 0.8;
+          ctx.lineWidth = 0.85;
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.lineTo(m.x, m.y);
@@ -532,7 +656,7 @@
         }
       }
 
-      ctx.globalAlpha = 0.42;
+      ctx.globalAlpha = width >= 768 ? 0.44 : 0.56;
       ctx.fillStyle = n.color;
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
@@ -615,30 +739,7 @@
 
   window.addEventListener(
     'click',
-    (e) => {
-      if (isReducedMotion()) return;
-      const palette = getPalette();
-      rings.push(
-        { x: e.clientX, y: e.clientY, radius: 4, maxRadius: 72, life: 1, decay: 0.032, lineWidth: 1.8, color: palette.accent },
-        { x: e.clientX, y: e.clientY, radius: 2, maxRadius: 44, life: 0.9, decay: 0.042, lineWidth: 1.2, color: palette.success }
-      );
-
-      for (let i = 0; i < 12; i++) {
-        const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.25;
-        const speed = 1.8 + Math.random() * 2.6;
-        sparks.push({
-          x: e.clientX,
-          y: e.clientY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          size: 2.3,
-          life: 1,
-          decay: 0.038,
-          color: i % 3 === 0 ? palette.success : palette.accent,
-        });
-      }
-      startLoop();
-    },
+    (e) => emitBurst(e.clientX, e.clientY),
     { passive: true }
   );
 
@@ -665,13 +766,14 @@
       }
       hudCursor.classList.remove('is-visible', 'is-active', 'is-card', 'is-down');
       document.documentElement.style.setProperty('--scroll-skew', '0deg');
-      document.querySelectorAll('.project-card, .stat-card, .skill-category, .wallet-card, .rial-card').forEach((card) => {
-        card.style.setProperty('--rx', '0deg');
-        card.style.setProperty('--ry', '0deg');
-        card.style.setProperty('--spot-opacity', '0');
-      });
+      if (activeFocusCard) {
+        activeFocusCard.classList.remove('fx-active-card');
+        activeFocusCard = null;
+      }
+      document.querySelectorAll(CARD_SELECTOR).forEach(resetCardTilt);
     } else {
       startLoop();
+      scheduleFocalUpdate();
     }
   });
 })();
