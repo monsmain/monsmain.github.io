@@ -147,7 +147,7 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ===== Wallet & Rial Cards (3D Tilt + Spotlight) ===== */
+/* ===== Wallet & Rial Cards (3D Tilt + Kinetic Skew + Spotlight + Laser Trace) ===== */
 .wallet-card,
 .rial-card {
   position: relative;
@@ -162,18 +162,30 @@
   display: flex;
   flex-direction: column;
   text-align: start;
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0, var(--ty, 0px), 0);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) skewY(var(--scroll-skew, 0deg)) translate3d(0, var(--ty, 0px), 0);
   transition: transform 0.22s ease-out, box-shadow var(--transition), border-color var(--transition), background var(--transition);
   animation: cardReveal 0.55s var(--spring) backwards;
   will-change: transform;
 }
-.wallet-card > *:not(.card-spotlight),
-.rial-card > *:not(.card-spotlight) {
+.wallet-card > *:not(.card-spotlight):not(.card-trace),
+.rial-card > *:not(.card-spotlight):not(.card-trace) {
   position: relative;
   z-index: 1;
 }
 .rial-card .card-spotlight {
   background: var(--color-success);
+}
+.rial-card .card-trace rect {
+  stroke: var(--color-success);
+  filter: drop-shadow(0 0 6px var(--color-success));
+}
+.wallet-card:hover .card-trace,
+.rial-card:hover .card-trace {
+  opacity: 1;
+}
+.wallet-card:hover .card-trace rect,
+.rial-card:hover .card-trace rect {
+  animation: traceOrbit 2.2s linear infinite;
 }
 
 @keyframes cardReveal {
@@ -184,7 +196,7 @@
 .wallet-card:hover {
   --ty: -4px;
   box-shadow: 0 16px 38px color-mix(in srgb, var(--color-accent) 26%, transparent);
-  border-color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 65%, var(--color-surface));
   background: color-mix(in srgb, var(--color-surface) 84%, var(--color-accent));
 }
 
