@@ -1,5 +1,3 @@
-/* بدون تعریف متغیر رنگی اضافه — استفاده صرف از ۵ متغیر رنگی styles.css و بدون هیچ گرادیان */
-
 .donate-container {
   max-width: 640px;
   margin: 0 auto;
@@ -44,7 +42,6 @@
   line-height: 1.75;
 }
 
-/* ===== Tabs ===== */
 .tab-nav {
   display: flex;
   gap: var(--space-3);
@@ -147,7 +144,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ===== Wallet & Rial Cards (3D Tilt + Kinetic Skew + Mobile Scroll Focus + Laser Trace) ===== */
 .wallet-card,
 .rial-card {
   position: relative;
@@ -381,7 +377,6 @@
   margin-top: var(--space-4);
 }
 
-/* ===== QR Modal ===== */
 .qr-modal {
   position: fixed;
   inset: 0;
