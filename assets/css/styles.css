@@ -1,17 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* حداکثر ۵ متغیر رنگی */
   --color-bg: #05070f;
   --color-surface: #10152c;
   --color-text: #f4f5ff;
   --color-accent: #c084fc;
   --color-success: #4ade80;
 
-  /* یک ست فونت واحد */
   --font-main: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* یک ست فاصله ثابت (مبنای ۴px / ۸px) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -124,7 +121,6 @@ body.lang-en #scroll-progress {
   transform-origin: left center;
 }
 
-/* رتیکل هدف‌گیری سایبری HUD */
 #fx-cursor {
   position: fixed;
   top: 0;
@@ -198,7 +194,6 @@ section[id], [id].reveal {
 }
 #transition-overlay.active { opacity: 1; visibility: visible; }
 
-/* ===== Navbar (Desktop Default) ===== */
 .nav {
   position: fixed;
   top: 0;
@@ -408,7 +403,6 @@ section[id], [id].reveal {
 .lang-btn.active { color: var(--color-bg); }
 .lang-sep { display: none; }
 
-/* ===== Main Layout & Sections ===== */
 .main-wrapper {
   position: relative;
   z-index: 1;
@@ -496,7 +490,6 @@ section { padding: var(--space-8) 0; }
   transform: translateX(-50%) scaleX(1);
 }
 
-/* Reveal & Stagger Animations */
 .reveal {
   opacity: 0;
   transform: translateY(30px);
@@ -543,7 +536,6 @@ section { padding: var(--space-8) 0; }
   }
 }
 
-/* ===== Hero, Orbital Radar & Cyber Glitch ===== */
 .hero {
   position: relative;
   min-height: 100svh;
@@ -771,7 +763,6 @@ section { padding: var(--space-8) 0; }
   50% { transform: translateY(7px); opacity: 1; }
 }
 
-/* ===== About ===== */
 .about-content {
   display: grid;
   grid-template-columns: 1fr;
@@ -787,7 +778,6 @@ section { padding: var(--space-8) 0; }
   margin-bottom: var(--space-4);
 }
 
-/* ===== Interactive Cards Base (3D Tilt + Kinetic Skew + Spotlight + SVG Laser Trace) ===== */
 .stat-card,
 .project-card,
 .skill-category {
@@ -884,7 +874,6 @@ section { padding: var(--space-8) 0; }
   background: color-mix(in srgb, var(--color-surface) 84%, var(--color-accent));
 }
 
-/* ===== Stats ===== */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -921,7 +910,6 @@ section { padding: var(--space-8) 0; }
   margin-top: var(--space-2);
 }
 
-/* ===== Projects ===== */
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1036,7 +1024,6 @@ section { padding: var(--space-8) 0; }
   box-shadow: 0 8px 22px color-mix(in srgb, var(--color-accent) 36%, transparent);
 }
 
-/* ===== Skills ===== */
 .skills-container {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1071,7 +1058,6 @@ section { padding: var(--space-8) 0; }
   box-shadow: 0 6px 16px color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
-/* ===== Contact ===== */
 .contact-content { text-align: center; max-width: 640px; margin: 0 auto; }
 .contact-desc {
   color: color-mix(in srgb, var(--color-text) 85%, var(--color-bg));
@@ -1107,7 +1093,6 @@ section { padding: var(--space-8) 0; }
   box-shadow: 0 10px 28px color-mix(in srgb, var(--color-accent) 46%, transparent);
 }
 
-/* ===== Click Ripple Effect ===== */
 .fx-ripple-host {
   overflow: hidden;
 }
@@ -1128,7 +1113,6 @@ section { padding: var(--space-8) 0; }
   }
 }
 
-/* ===== Footer & Back to Top ===== */
 .footer {
   position: relative;
   z-index: 1;
@@ -1196,9 +1180,6 @@ section { padding: var(--space-8) 0; }
   text-shadow: 0 1px 10px color-mix(in srgb, var(--color-bg) 90%, transparent);
 }
 
-/* ===================================================
-   بریک‌پوینت ۳: دسکتاپ عریض (1440px)
-   =================================================== */
 @media (min-width: 1440px) {
   .main-wrapper {
     max-width: 1200px;
@@ -1211,9 +1192,6 @@ section { padding: var(--space-8) 0; }
   }
 }
 
-/* ===================================================
-   بریک‌پوینت ۲: تبلت و موبایل (768px)
-   =================================================== */
 @media (max-width: 768px) {
   body {
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
@@ -1223,7 +1201,6 @@ section { padding: var(--space-8) 0; }
     padding-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
   }
 
-  /* در موبایل: همبرگری در فارسی سمت راست (inline-start در rtl) و در انگلیسی سمت چپ (inline-start در ltr) */
   .hamburger {
     display: flex;
     order: -1;
@@ -1380,7 +1357,6 @@ section { padding: var(--space-8) 0; }
     text-align: start;
   }
 
-  /* داک شناور شیشه‌ای پایین موبایل */
   .bottom-nav {
     position: fixed;
     left: var(--space-3);
@@ -1464,9 +1440,6 @@ section { padding: var(--space-8) 0; }
   }
 }
 
-/* ===================================================
-   بریک‌پوینت ۱: موبایل فشرده (390px)
-   =================================================== */
 @media (max-width: 390px) {
   .main-wrapper {
     padding: 0 var(--space-3);
@@ -1524,7 +1497,6 @@ section { padding: var(--space-8) 0; }
   }
 }
 
-/* احترام کامل به تنظیمات کاهش انیمیشن کاربر */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
