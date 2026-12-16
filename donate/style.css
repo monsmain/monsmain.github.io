@@ -147,7 +147,7 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ===== Wallet & Rial Cards (3D Tilt + Kinetic Skew + Spotlight + Laser Trace) ===== */
+/* ===== Wallet & Rial Cards (3D Tilt + Kinetic Skew + Mobile Scroll Focus + Laser Trace) ===== */
 .wallet-card,
 .rial-card {
   position: relative;
@@ -180,11 +180,15 @@
   filter: drop-shadow(0 0 6px var(--color-success));
 }
 .wallet-card:hover .card-trace,
-.rial-card:hover .card-trace {
+.rial-card:hover .card-trace,
+.wallet-card.fx-active-card .card-trace,
+.rial-card.fx-active-card .card-trace {
   opacity: 1;
 }
 .wallet-card:hover .card-trace rect,
-.rial-card:hover .card-trace rect {
+.rial-card:hover .card-trace rect,
+.wallet-card.fx-active-card .card-trace rect,
+.rial-card.fx-active-card .card-trace rect {
   animation: traceOrbit 2.2s linear infinite;
 }
 
@@ -193,7 +197,8 @@
   to { opacity: 1; transform: perspective(900px) translateY(0); }
 }
 
-.wallet-card:hover {
+.wallet-card:hover,
+.wallet-card.fx-active-card {
   --ty: -4px;
   box-shadow: 0 16px 38px color-mix(in srgb, var(--color-accent) 26%, transparent);
   border-color: color-mix(in srgb, var(--color-accent) 65%, var(--color-surface));
@@ -204,7 +209,8 @@
   background: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
   border-color: color-mix(in srgb, var(--color-success) 28%, var(--color-surface));
 }
-.rial-card:hover {
+.rial-card:hover,
+.rial-card.fx-active-card {
   --ty: -4px;
   box-shadow: 0 16px 38px color-mix(in srgb, var(--color-success) 26%, transparent);
   border-color: var(--color-success);
@@ -471,13 +477,6 @@
   }
   .rial-btn {
     width: 100%;
-  }
-}
-
-@media (hover: none) {
-  .wallet-card,
-  .rial-card {
-    transform: none !important;
   }
 }
 
