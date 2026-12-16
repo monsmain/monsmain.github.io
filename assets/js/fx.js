@@ -8,7 +8,6 @@
   const isReducedMotion = () => motionQuery.matches;
   const hasFinePointer = () => finePointerQuery.matches;
 
-  /* 1. نوار پیشرفت اسکرول لیزری + اینرسی حرکتی اسکرول در دسکتاپ و موبایل */
   const progressBar = document.createElement('div');
   progressBar.id = 'scroll-progress';
   progressBar.setAttribute('aria-hidden', 'true');
@@ -62,7 +61,6 @@
   window.addEventListener('resize', onScroll, { passive: true });
   onScroll();
 
-  /* 2. همگام‌سازی متن گلیچ سایبری + رادار مداری هیرو + پارالاکس */
   const heroTitles = document.querySelectorAll('.hero-name');
   heroTitles.forEach((el) => {
     const syncText = () => {
@@ -128,7 +126,6 @@
     });
   }
 
-  /* 3. لیزر محیطی SVG + تاچ و هاور سه‌بعدی کارت‌ها + قفل اسکرول موبایل */
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const CARD_SELECTOR = '.project-card, .stat-card, .skill-category, .wallet-card, .rial-card';
 
@@ -204,14 +201,12 @@
       if (traceObserver) traceObserver.observe(card);
     }
 
-    /* دسکتاپ: موس */
     card.addEventListener('mousemove', (e) => {
       if (isReducedMotion() || !hasFinePointer()) return;
       applyCardTilt(card, e.clientX, e.clientY, 7.5);
     });
     card.addEventListener('mouseleave', () => resetCardTilt(card));
 
-    /* موبایل: تاچ سه‌بعدی روان بدون اختلال در اسکرول */
     let touchStartY = 0;
     card.addEventListener(
       'touchstart',
@@ -243,7 +238,6 @@
   };
   scanCards();
 
-  /* قفل خودکار روی کارتِ مرکزی در حالت موبایل (لیزر محیطی و نور حجمی حین اسکرول) */
   let activeFocusCard = null;
   let focusRaf = null;
 
@@ -300,7 +294,6 @@
     }).observe(container, { childList: true, subtree: true });
   });
 
-  /* 4. رتیکل هدف‌گیری سایبری HUD (دسکتاپ) */
   const hudCursor = document.createElement('div');
   hudCursor.id = 'fx-cursor';
   hudCursor.setAttribute('aria-hidden', 'true');
@@ -331,7 +324,6 @@
     }
   };
 
-  /* 5. دکمه‌های مغناطیسی + موج کلیک + پالس کارت */
   const magnetSelector =
     '.project-link, .social-link, .back-to-top, .nav-back, .copy-btn, .qr-btn, .rial-btn';
 
@@ -415,7 +407,6 @@
     ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
   });
 
-  /* 6. رمزگشایی ترمینال روی هاور دسکتاپ + اسکرول در موبایل */
   const activeScrambles = new WeakMap();
 
   const runScramble = (el) => {
@@ -515,7 +506,6 @@
     });
   }
 
-  /* 7. شبکه عصبی صورت‌فلکی تعاملی + امواج EMP در کلیک و تَپ موبایل */
   const fxCanvas = document.createElement('canvas');
   fxCanvas.id = 'fx-canvas';
   fxCanvas.setAttribute('aria-hidden', 'true');
